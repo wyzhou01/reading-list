@@ -898,6 +898,32 @@ def generate_sections_chapters(sections: dict, duration_sec: int, book_title: st
     return "\n".join(lines)
 
 
+# ============ 陈旧 meta 检测 (2026-11-28 第五十三单) ============
+def _meta_matches_audio(meta_file: Path, mp3_path: Path) -> bool:
+    """meta.json 是否仍与当前 mp3 一致 (即它是不是"陈旧残留").
+
+    事故背景 (2026-11-28):
+      2026-10-24 《东汉的豪族》跑 TTS + 写 meta 后, 在 feed push 环节炸了
+      (GitHub Contents API "file is too large") → meta.json 留在磁盘上, 但发布没完成.
+      之后该书被判 failed 进入"明日重试"池.
+      2026-11-28 重跑: TTS 重新合成了 mp3 (大小已变), 但 meta.json 因"已存在"被跳过 →
+      feed 上架的是**新音频 + 旧元数据** (pubDate 停在 10-25, 章节时间戳缺失, 文件大小是旧值).
+
+    判定: meta.mp3_size_bytes 与磁盘上 mp3 实际大小不一致 → meta 属于陈旧残留, 必须重写.
+    大小一致的 (含 ffmpeg 重采样导致的几十 KB 级微差) 一律视为有效, 不动.
+    """
+    try:
+        mp3 = Path(mp3_path)
+        if not mp3.exists():
+            return True  # mp3 没了, meta 无从校验, 保持原语义 (跳过)
+        declared = json.loads(meta_file.read_text(encoding="utf-8")).get("mp3_size_bytes")
+        if declared is None:
+            return True  # 老 meta 没这个字段, 无法判定, 保守跳过
+        return int(declared) == mp3.stat().st_size
+    except Exception:
+        return True  # 读不动就当有效, 不做破坏性重写
+
+
 # ============ Episode meta (单集一书, 区别分集) ============
 def run_single_episode_meta(book_safe, mp3_path, book_name, duration_sec):
     """单书一集版 meta.json, 与分集版 schema 一致但 episode_no=1 + 输出模式标记.
@@ -914,8 +940,12 @@ def run_single_episode_meta(book_safe, mp3_path, book_name, duration_sec):
         ep_dir = arc / "episodes" / "01"
     meta_file = ep_dir / "meta.json"
     if meta_file.exists():
-        print(f"⏭️  meta_1 (一书一集) 已存在, 跳过")
-        return str(meta_file)
+        # 2026-11-28 第五十三单: meta 与当前 mp3 不一致 (陈旧残留) → 重写, 不能沿用旧元数据
+        if not _meta_matches_audio(meta_file, mp3_path):
+            print(f"♻️  meta_1 (一书一集) 陈旧 (与当前音频不符), 重新生成")
+        else:
+            print(f"⏭️  meta_1 (一书一集) 已存在, 跳过")
+            return str(meta_file)
 
     # 兼容 episode_single.json / episode_1.json
     single_json = ws / "episode_single.json"
@@ -1613,8 +1643,12 @@ def _run_single_episode_meta_to_path(book_safe, mp3_path, book_name, duration_se
     ep_dir = arc / "episodes" / "single"
     meta_file = ep_dir / "meta.json"
     if meta_file.exists():
-        print(f"⏭️  meta_single 已存在, 跳过")
-        return str(meta_file)
+        # 2026-11-28 第五十三单: meta 与当前 mp3 不一致 (陈旧残留) → 重写, 不能沿用旧元数据
+        if not _meta_matches_audio(meta_file, mp3_path):
+            print(f"♻️  meta_single 陈旧 (与当前音频不符), 重新生成")
+        else:
+            print(f"⏭️  meta_single 已存在, 跳过")
+            return str(meta_file)
 
     full_data = json.loads(Path(single_json_path).read_text(encoding="utf-8"))
     mp3 = Path(mp3_path)
