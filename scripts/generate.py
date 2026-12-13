@@ -489,6 +489,53 @@ def _clean_trailing_commas(s: str) -> str:
     return re.sub(r",\s*([\]}])", r"\1", s)
 
 
+def _escape_control_chars_in_json(raw: str) -> str:
+    """2026-12-13 fix (第一百零六单): 把 JSON 字符串内部的裸控制字符 (字面换行/回车/制表符)
+    转成合法 JSON 转义序列 (\\n / \\r / \\t / \\b / \\f / \\uXXXX)。
+
+    背景: MiniMax M3/M3.1 在长中文段落里偶尔把字面换行符直接输出到 JSON 字符串中,
+    严格 JSON 不允许字符串内出现未转义的控制字符, json.loads 会抛
+    "Invalid control character at: line N column M"。原有 repair 链只处理
+    未转义双引号和尾逗号, 对控制字符无效, 会把整本书的生成结果全部丢掉
+    (实测 2026-10-13 ~ 2026-12-13 共 57 次同类失败, 均以整本失败告终)。
+
+    只在字符串字面量内部转义 (跟踪 " 的开关状态, 并跳过已被 \\ 转义的引号),
+    结构字符和字符串外的空白一律不动, 因此对原本合法的 JSON 是恒等变换。
+    """
+    out = []
+    in_string = False
+    escaped = False
+    for ch in raw:
+        if escaped:
+            out.append(ch)
+            escaped = False
+            continue
+        if ch == "\\":
+            out.append(ch)
+            escaped = True
+            continue
+        if ch == '"':
+            in_string = not in_string
+            out.append(ch)
+            continue
+        if in_string and ord(ch) < 0x20:
+            if ch == "\n":
+                out.append("\\n")
+            elif ch == "\r":
+                out.append("\\r")
+            elif ch == "\t":
+                out.append("\\t")
+            elif ch == "\b":
+                out.append("\\b")
+            elif ch == "\f":
+                out.append("\\f")
+            else:
+                out.append("\\u%04x" % ord(ch))
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def extract_json(content):
     # 2026-06-07 修复: M3 thinking:disabled 可能不彻底, 主动剥掉 <think>...</think> 块
     content = re.sub(r"<think>[\s\S]*?</think>", "", content)
@@ -505,10 +552,21 @@ def extract_json(content):
         except json.JSONDecodeError:
             pass
 
+        # 2026-12-13 fix (第一百零六单): 字符串内裸控制字符 (字面换行等) → 先转义再解析。
+        # 放在尾逗号清洗之后、引号修复之前: 控制字符会让 json 的错误位置偏移,
+        # 先清掉它, 后面的引号修复链才能在正确的位置上工作。
+        raw_ctrl = _escape_control_chars_in_json(raw)
+        if raw_ctrl != raw:
+            for _cand in (raw_ctrl, _clean_trailing_commas(raw_ctrl)):
+                try:
+                    return json.loads(_cand)
+                except json.JSONDecodeError:
+                    pass
+
         # 2026-06-09 修: M3 中文场景会在字符串里输出未转义半角双引号, 先转为中文引号
         print(f"⚠️ JSON 解析失败 (try repair): {e}", file=sys.stderr)
         try:
-            fixed = _repair_unbalanced_quotes_in_json(raw)
+            fixed = _repair_unbalanced_quotes_in_json(raw_ctrl)
             try:
                 return json.loads(fixed)
             except json.JSONDecodeError:
