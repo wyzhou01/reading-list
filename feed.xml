@@ -7,7 +7,7 @@
     <language>zh-cn</language>
     <copyright>© 2026 好好读书</copyright>
     <description>好好读书 | 陪伴你的深度认知与精神栖息地。一本一集 · 深度精读 · 30分钟吃透经典。在信息碎片化的时代，我们坚持做深度、系统、有洞察的好书拆解。客观提炼底层逻辑，延伸现实思考，帮你建立高维认知框架，告别盲目内耗。精选认知觉醒、商业思维、历史风云与世界经典。戴上耳机，陪你一年深度读透数百本好书。更多动态图解视频版，欢迎在 YouTube 搜索关注【好好读书】。</description>
-    <lastBuildDate>Thu, 24 Dec 2026 02:17:23 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 12:12:27 +0000</lastBuildDate>
     <generator>tm-podcast-publisher/1.0</generator>
     <itunes:author>好好读书组</itunes:author>
     <itunes:summary>好好读书 | 陪伴你的深度认知与精神栖息地。一本一集 · 深度精读 · 30分钟吃透经典。在信息碎片化的时代，我们坚持做深度、系统、有洞察的好书拆解。客观提炼底层逻辑，延伸现实思考，帮你建立高维认知框架，告别盲目内耗。精选认知觉醒、商业思维、历史风云与世界经典。戴上耳机，陪你一年深度读透数百本好书。更多动态图解视频版，欢迎在 YouTube 搜索关注【好好读书】。</itunes:summary>
@@ -26,6 +26,33 @@
       <itunes:category text="Philosophy"/>
     </itunes:category>
     <itunes:image href="https://wyzhou01.github.io/reading-list/cover.jpg"/>
+    <item>
+      <title>《巴菲特致股东的信（原书第4版）》· 完整精读</title>
+      <description>🎬 想要3小时无间断主题合集和字幕版？请在 YouTube 搜索「好好读书 合集」订阅收听！
+
+《巴菲特致股东的原书第4版》把投资还原为所有者问题：资本投向何处，企业创造多少真实现金，管理层是否与股东同向，以及会计、杠杆和扩张会怎样改变最终结果。本书后段进一步指出，内在价值应被视为有边界的区间，成长只有在新增资本回报足够时才创造价值；名义安全的现金和债券可能损失购买力，频繁交易则会吞噬企业创造的回报。面对商誉、税务与利润调整，应以股东盈余而非 headline 利润判断经济事实；对私募股权和杠杆收购，则须审视债务、流动性与长期经营能力。最终，真正可复制的不是某个估值公式，而是诚信、纪律、治理以及把股东当所有者的长期文化。
+
+⏱️ 本期核心章节时间戳：
+00:00 导读与开场冲突：《巴菲特致股东的信》
+01:05 核心洞察上篇：以所有者视角进行公司治理与资本配置
+12:51 核心洞察下篇：以内在价值和安全边际进行长期投资
+22:05 现实映射：重视现金流、诚信经营与股东利益
+26:00 全书终章：《巴菲特致股东的信》认知升华与精神回响
+
+---
+💬【今日读书会 · 互动话题】
+读完本书，哪一句话最击中你的内心？你在现实中是否也有类似共鸣？欢迎在评论区留下你的思考与摘抄。
+
+🎧 欢迎订阅【好好读书】，每天 30 分钟吃透一本好书！
+📺 观看动态图解视频版与3小时沉浸大合集，欢迎点击访问 YouTube 官方频道：https://www.youtube.com/@haohaodushu
+🎬 3小时无广告深度精读连播合辑：https://youtu.be/mvoaL9W59XQ</description>
+      <pubDate>Thu, 24 Dec 2026 12:12:06 +0000</pubDate>
+      <guid isPermaLink="false">reading-list-vv20261224-episode-20261224-700d0c</guid>
+      <itunes:author>好好读书组</itunes:author>
+      <itunes:duration>00:26:57</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+      <enclosure url="https://github.com/wyzhou01/reading-list/releases/download/v20261224/episode-20261224-700d0c.mp3" length="38811315" type="audio/mpeg"/>
+    </item>
     <item>
       <title>《联邦预算：美国政府怎样花钱》· 完整精读</title>
       <description>🎬 想要3小时无间断主题合集和字幕版？请在 YouTube 搜索「好好读书 合集」订阅收听！
